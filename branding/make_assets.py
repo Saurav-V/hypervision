@@ -4,7 +4,7 @@ Builds HyperVision's app artwork from hypervision-logo.svg:
 
   * the Android TV banner (logo + HYPER / VISION in Righteous, cream with an amber-then-coral
     drop shadow, on a retro
-    poster background) at 320x180, 480x270, 640x360
+    poster background) at 640x360 and 960x540 (2x, for sharpness)
   * the adaptive launcher icon: foreground (logo) and background (navy + stars), all densities
   * Google Play extras: 512x512 icon and 1280x720 TV banner
 
@@ -268,8 +268,12 @@ def main():
     banner = banner_svg()
     (OUT / "banner.svg").write_text(banner)
     render(banner, OUT / "play-tv-banner-1280x720.png", 1280, 720)
-    for folder, (bw, bh) in {"drawable-xhdpi": (320, 180), "drawable-xxhdpi": (480, 270),
-                             "drawable-xxxhdpi": (640, 360)}.items():
+    # Twice the nominal 160x90dp size per density: Google TV picks the xhdpi file on a
+    # 1080p-UI device (the Streamer included), then enlarges the card when it's focused and
+    # again when the TV upscales to 4K. A 320x180 banner turns soft; the extra pixels keep
+    # it sharp, and the launcher scales it to the card either way. No xxxhdpi copy: the
+    # 960x540 one already covers 4K-UI TVs, and the grain makes big PNGs heavy.
+    for folder, (bw, bh) in {"drawable-xhdpi": (640, 360), "drawable-xxhdpi": (960, 540)}.items():
         (RES / folder).mkdir(exist_ok=True)
         render(banner, RES / folder / "banner.png", bw, bh)
 
