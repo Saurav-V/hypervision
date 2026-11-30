@@ -4,7 +4,20 @@ A light, fast live-TV player for the Google TV Streamer and other Android TV dev
 
 ## Install
 
-HyperVision isn't on the Play Store, so it's installed ("sideloaded") from its APK file. Download **HyperVision.apk** from the latest release on the [Releases page](../../releases/latest), then install it on the TV from a computer:
+HyperVision isn't on the Play Store, so it's installed ("sideloaded") from its APK file. The latest version is always at:
+
+```
+https://github.com/Saurav-V/hypervision/releases/latest/download/HyperVision.apk
+```
+
+**On the TV, with the Downloader app (no computer needed):**
+1. Install **Downloader** (by AFTVnews) from the Play Store.
+2. Go to **Settings → Apps → Security & restrictions → Unknown sources** and allow Downloader.
+3. Open Downloader, enter the link above, and choose **Install** when it finishes downloading.
+
+To update later, do the same again; your playlist, guide and favourites are kept.
+
+**From a computer with adb:** download the APK from the link above, then:
 
 
 1. On the TV, go to **Settings → System → About** and press **Android TV OS build** 7 times to turn on developer options.
@@ -52,3 +65,7 @@ You can also load a playlist file stored on the TV with **Open local file…**, 
 - One playlist at a time (you can use several guide sources).
 - No catch-up, timeshift or recording.
 - The phone setup page has no password. Anyone on your Wi-Fi can reach it, but only while Settings is open on the TV.
+
+## Credits
+
+Fonts: [Jost](https://fonts.google.com/specimen/Jost) (app) and [Righteous](https://fonts.google.com/specimen/Righteous) (banner), both under the SIL Open Font License — see [`licenses/`](licenses/).
