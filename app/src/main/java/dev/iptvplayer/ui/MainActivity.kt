@@ -361,12 +361,11 @@ class MainActivity : ComponentActivity(), EpgView.Listener {
         val dur = if (mins >= 60) "${mins / 60} h" + (if (mins % 60 > 0) " ${mins % 60} min" else "") else "$mins min"
         d.findViewById<TextView>(R.id.dChannel).text = "${channel.numberText}  ·  ${channel.name}"
         d.findViewById<TextView>(R.id.dTitle).text = programme.title
-        d.findViewById<TextView>(R.id.dTime).text = android.text.SpannableStringBuilder("${dayName(programme.start, now)}  ·  ")
-            .append(timeRange(programme, now)).append(dim("  ·  $dur"))
-        d.findViewById<ProgressLine>(R.id.dProgress).apply {
-            visibility = if (programme.isLive(now)) View.VISIBLE else View.GONE
-            progress = progress(programme, now)
-        }
+        // Fixed facts only (day, times, length): nothing here counts down, so it can't drift
+        // out of step with the live info panel while the dialog is open.
+        val range = "${timeFmt.format(Date(programme.start))} – ${timeFmt.format(Date(programme.stop))}"
+        d.findViewById<TextView>(R.id.dTime).text = android.text.SpannableStringBuilder("${dayName(programme.start, now)}  ·  $range")
+            .append(dim("  ·  $dur"))
         val desc = d.findViewById<TextView>(R.id.dDesc)
         desc.text = ""
         lifecycleScope.launch {
