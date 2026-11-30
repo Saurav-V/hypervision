@@ -118,6 +118,14 @@ class MainActivity : ComponentActivity(), EpgView.Listener {
         infoTime = findViewById(R.id.infoTime)
         infoProgress = findViewById(R.id.infoProgress)
         infoDesc = findViewById(R.id.infoDesc)
+        // The description takes whatever height is left in the panel; show only the lines
+        // that fit there in full, ending the last with an ellipsis when the text runs on.
+        infoDesc.addOnLayoutChangeListener { v, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top == oldBottom - oldTop) return@addOnLayoutChangeListener
+            val tv = v as TextView
+            val lines = ((tv.height - tv.paddingTop - tv.paddingBottom) / tv.lineHeight).coerceAtLeast(1)
+            if (tv.maxLines != lines) tv.post { tv.maxLines = lines }
+        }
         clock = findViewById(R.id.clock)
         clockDate = findViewById(R.id.clockDate)
         val separator = findViewById<View>(R.id.clockSeparator)

@@ -82,11 +82,12 @@
                 <TextView
                     android:id="@+id/infoDesc"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
                     android:layout_marginTop="8dp"
                     android:ellipsize="end"
                     android:lineSpacingMultiplier="1.1"
-                    android:maxLines="4"
+                    android:maxLines="1"
                     android:textColor="@color/text_dim"
                     android:textSize="14sp" />
             </LinearLayout>
