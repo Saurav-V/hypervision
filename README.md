@@ -9,30 +9,6 @@ It plays your own `.m3u` playlists, shows an XMLTV programme guide, and refreshe
 - **Automatic EPG refresh** every 6, 12 or 24 hours (or off) using WorkManager. The guide also refreshes when the app starts if it is out of date, and the playlist refreshes once a day.
 - **Setup from your phone:** while Settings is open, the TV runs a small web page at `http://<tv-ip>:8723`. You can paste URLs or upload a `.m3u` file there instead of typing with the remote.
 
-## Building
-
-You need JDK 17 and an Android SDK with platform 35. The SDK location goes in `local.properties`.
-
-```bash
-export JAVA_HOME=/opt/homebrew/opt/openjdk@17
-```
-
-```bash
-./gradlew assembleRelease
-```
-
-The APK is written to `app/build/outputs/apk/release/app-release.apk`. It is signed with the debug key so you can sideload it directly. For Play Store distribution, sign it with your own key.
-
-## Trying it on your Mac first
-
-`./run-emulator.sh` boots the Google TV emulator, installs the release APK and opens the app. It builds the APK first if it doesn't exist yet.
-
-While Settings is open in the emulator, you can enter your playlist from your Mac's browser at http://localhost:8723.
-
-Other options:
-- `./run-emulator.sh --build` rebuilds the APK before installing it.
-- `./run-emulator.sh --stop` shuts the emulator down.
-
 ## Installing on the Google TV Streamer
 
 1. On the Streamer, go to **Settings → System → About** and press **Android TV OS build** 7 times to turn on developer options.
@@ -46,24 +22,6 @@ adb connect <streamer-ip>:5555
 ```bash
 adb install -r app/build/outputs/apk/release/app-release.apk
 ```
-
-## Using it
-
-| Where | Key | Action |
-|---|---|---|
-| Guide | ↑ ↓ / CH± | Move between channels (CH± moves a page at a time) |
-| Guide | ← → | Move through programmes. ← at the current time moves to the channel name; ← again opens the group list |
-| Guide | OK | Play the channel full screen |
-| Guide | Hold OK on a programme | Programme details (full description) |
-| Guide | ← to the channel name, then hold OK | Add or remove a favourite (the star fills in). A short press plays the channel |
-| Guide | Menu | Settings |
-| Full screen | ↑ ↓ / CH± | Change channel (it tunes once you stop pressing) |
-| Full screen | OK / Back / Guide | Open the guide, with the current channel playing in the preview |
-| Full screen | ← → / Info | Show or hide the info bar (now and next) |
-| Anywhere | 0–9 | Go to a channel by number |
-| Guide | Back | Return to full screen |
-
-The group list on the left has Search, Settings, Favourites, All channels and every `group-title` in your playlist.
 
 ### Playlist support
 
