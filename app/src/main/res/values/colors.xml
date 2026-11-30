@@ -1,0 +1,22 @@
+<resources>
+    <!-- Midnight-navy base ramp -->
+    <color name="bg">#FF0F1424</color>
+    <color name="panel">#FF141A2C</color>
+    <color name="cell">#FF171E33</color>
+    <color name="cell_live">#FF1F2840</color>
+    <color name="cell_row">#FF28324D</color>
+    <color name="line">#FF3A4566</color>
+    <color name="arc">#FF1B2340</color>
+    <color name="arc_sparkle">#FF33406A</color>
+    <!-- Text -->
+    <color name="text">#FFF2F0EA</color>
+    <color name="text_dim">#FF93A0BC</color>
+    <color name="star_off">#FF4F5A78</color>
+    <!-- One accent (turquoise); amber is reserved for favourites -->
+    <color name="accent">#FF2FC4D0</color>
+    <color name="accent_dim">#FF1D4E5C</color>
+    <color name="on_accent">#FF06262A</color>
+    <color name="favorite">#FFFFC43D</color>
+    <color name="now">#FF2FC4D0</color>
+    <color name="overlay">#EB0F1424</color>
+</resources>

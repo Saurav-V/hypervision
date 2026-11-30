@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp" android:height="22dp" android:viewportWidth="24" android:viewportHeight="24">
+    <!-- Telescope: stepped tube on a domed mount and tripod, with a four-point star. -->
+    <group android:translateX="3.2" android:translateY="13.2" android:rotation="-24">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M0,-0.9H1.8V-2H10V-2.9H18.6V2.9H10V2H1.8V0.9H0Z" />
+    </group>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M10.8,13.7A1.5,1.5 0,0 1,13.8 13.7H15.4V15.1H9.2V13.7Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M10.5,15.1H11.7L6.9,22.6H5.7ZM11.75,15.1H12.85V22.6H11.75ZM12.9,15.1H14.1L18.9,22.6H17.7Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M4.4,1.4L5.17,3.83L7.6,4.6L5.17,5.37L4.4,7.8L3.63,5.37L1.2,4.6L3.63,3.83Z" />
+</vector>

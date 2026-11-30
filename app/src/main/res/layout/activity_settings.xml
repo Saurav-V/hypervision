@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="64dp"
+        android:paddingTop="40dp"
+        android:paddingEnd="64dp"
+        android:paddingBottom="40dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Settings"
+            android:textColor="@color/text"
+            android:textSize="30sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/remote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/accent"
+            android:textSize="15sp" />
+
+        <TextView style="@style/Label" android:text="Playlist URL (.m3u / .m3u8)" />
+
+        <EditText
+            android:id="@+id/playlistUrl"
+            style="@style/Field"
+            android:hint="http://provider.example/get.php?…&amp;type=m3u_plus"
+            android:imeOptions="actionNext"
+            android:inputType="textUri"
+            android:singleLine="true" />
+
+        <TextView style="@style/Label" android:text="EPG / XMLTV URL(s), one per line — leave empty to use the playlist's url-tvg" />
+
+        <EditText
+            android:id="@+id/epgUrl"
+            style="@style/Field"
+            android:gravity="top"
+            android:hint="http://provider.example/xmltv.php or …/guide.xml.gz"
+            android:inputType="textUri|textMultiLine"
+            android:maxLines="3"
+            android:minLines="1" />
+
+        <TextView style="@style/Label" android:text="User-Agent (optional)" />
+
+        <EditText
+            android:id="@+id/userAgent"
+            style="@style/Field"
+            android:hint="Default"
+            android:imeOptions="actionDone"
+            android:inputType="text"
+            android:singleLine="true" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/save"
+                style="@style/TvButton"
+                android:text="Save &amp; load playlist" />
+
+            <Button
+                android:id="@+id/refreshEpg"
+                style="@style/TvButton"
+                android:text="Refresh EPG now" />
+
+            <Button
+                android:id="@+id/interval"
+                style="@style/TvButton" />
+
+            <Button
+                android:id="@+id/openFile"
+                style="@style/TvButton"
+                android:text="Open local file…" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:lineSpacingMultiplier="1.2"
+            android:textColor="@color/text_dim"
+            android:textSize="15sp" />
+    </LinearLayout>
+</ScrollView>
