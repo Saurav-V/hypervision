@@ -4,14 +4,9 @@ A light, fast live-TV player for the Google TV Streamer and other Android TV dev
 
 ## Install
 
-HyperVision isn't on the Play Store, so it's installed ("sideloaded") from its APK file.
+HyperVision isn't on the Play Store, so it's installed ("sideloaded") from its APK file. Download **HyperVision.apk** from the latest release on the [Releases page](../../releases/latest), then install it on the TV from a computer:
 
-**With the Downloader app (no computer needed):**
-1. On the TV, install **Downloader** (by AFTVnews) from the Play Store.
-2. Go to **Settings → Apps → Security & restrictions → Unknown sources** and allow Downloader.
-3. Open Downloader, enter the link to the HyperVision APK, and choose **Install** when it finishes downloading.
 
-**From a computer with adb:**
 1. On the TV, go to **Settings → System → About** and press **Android TV OS build** 7 times to turn on developer options.
 2. In **Settings → System → Developer options**, turn on **Wireless debugging** and note the IP address and port. If the TV shows a pairing code, pair first with `adb pair <ip>:<pairing-port>`.
 3. Connect and install:
