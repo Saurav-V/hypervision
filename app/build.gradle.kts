@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -15,13 +17,34 @@ android {
         versionName = "1.0"
     }
 
+    // The release key lives outside the repo (see keystore.properties, by default in
+    // ~/Keys/hypervision). Every release must be signed with this same key, or devices
+    // will refuse to install it over the previous version.
+    val keyProps = (System.getenv("HYPERVISION_KEYSTORE_PROPERTIES")
+        ?: "${System.getProperty("user.home")}/Keys/hypervision/keystore.properties")
+        .let(::File).takeIf { it.isFile }
+        ?.let { f -> Properties().apply { f.inputStream().use(::load) } }
+
+    signingConfigs {
+        if (keyProps != null) create("release") {
+            storeFile = File(keyProps.getProperty("storeFile"))
+            storePassword = keyProps.getProperty("storePassword")
+            keyAlias = keyProps.getProperty("keyAlias")
+            keyPassword = keyProps.getProperty("keyPassword")
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signed with the debug key so the release APK can be sideloaded directly.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (keyProps != null) signingConfigs.getByName("release") else {
+                // Without the release key (another computer, say) the build still works, but
+                // the APK can't update an installed copy: don't publish one built like this.
+                logger.warn("HyperVision: release key not found, signing the release APK with the debug key")
+                signingConfigs.getByName("debug")
+            }
         }
     }
 
