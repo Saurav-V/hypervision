@@ -12,8 +12,11 @@ https://github.com/Saurav-V/hypervision/releases/latest/download/HyperVision.apk
 
 **On the TV, with the Downloader app (no computer needed):**
 1. Install **Downloader** (by AFTVnews) from the Play Store.
-2. Go to **Settings → Apps → Security & restrictions → Unknown sources** and allow Downloader.
-3. Open Downloader, enter the link above, and choose **Install** when it finishes downloading.
+2. Turn on developer mode: **Settings → System → About**, then press **Android TV OS build** about 7 times until it says you're a developer. (Google TV hides the next setting until you do.)
+3. Open Downloader, enter the link above, and start the download. When the TV says it can't install apps from this source, choose **Settings**, switch **Downloader** on, then go back. (The same switch is under **Settings → Apps → Security & restrictions → Unknown sources**.)
+4. Choose **Install** when asked.
+
+Afterwards you can switch Downloader off again on that screen, or uninstall it; HyperVision stays installed.
 
 To update later, do the same again; your playlist, guide and favourites are kept.
 
