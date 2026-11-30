@@ -280,8 +280,10 @@ def main():
     fg, bg = icon_fg_svg(), icon_bg_svg()
     (OUT / "icon-foreground.svg").write_text(fg)
     (OUT / "icon-background.svg").write_text(bg)
-    for folder, px in {"mipmap-mdpi": 108, "mipmap-hdpi": 162, "mipmap-xhdpi": 216,
-                       "mipmap-xxhdpi": 324, "mipmap-xxxhdpi": 432}.items():
+    # Twice the nominal 108dp per density, for the same reason as the banner: Google TV
+    # shows the round icon large and the 4K upscale softens it. TVs are xhdpi or above,
+    # so there are no mdpi/hdpi copies.
+    for folder, px in {"mipmap-xhdpi": 432, "mipmap-xxhdpi": 648, "mipmap-xxxhdpi": 864}.items():
         (RES / folder).mkdir(exist_ok=True)
         render(fg, RES / folder / "ic_launcher_foreground.png", px, px)
         render(bg, RES / folder / "ic_launcher_background.png", px, px)
