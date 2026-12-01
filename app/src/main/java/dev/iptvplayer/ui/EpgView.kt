@@ -67,7 +67,7 @@ class EpgView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nul
     private val rowH = 50 * dp
     /** Time labels sit in the upper part; the now-line's cap sits just below them. */
     private val headerH = 42 * dp
-    private val chanW = 260 * dp
+    private val chanW = 210 * dp
     private val gap = 3 * dp
     private val radius = 10 * dp
     /** Programmes are pills: fully rounded ends. */
@@ -108,7 +108,7 @@ class EpgView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nul
     private val small = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = sp(13f); color = cDim; typeface = jost; letterSpacing = 0.03f }
     private val num = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = sp(14f); color = cDim; typeface = jost }
     /** Room for a 3-digit number plus a gap before the logo/name. */
-    private val numW = num.measureText("000") + 12 * dp
+    private val numW = num.measureText("000") + 8 * dp
     private val rect = RectF()
     /** The highlighted (turquoise) programme this frame, so the now-line can switch colour over it. */
     private val selRect = RectF()
@@ -436,7 +436,7 @@ class EpgView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nul
             c.drawBitmap(b, src, rect, bmpPaint)
         }
         // Only reserve logo space for channels that have one.
-        if (ch.logo != null) x += logoW + 8 * dp
+        if (ch.logo != null) x += logoW + 6 * dp
         // Favourite star, right-aligned: outline normally, filled when favourited.
         val sx = chanW - gap - chanPad - starR
         star(sx, mid)
@@ -447,7 +447,7 @@ class EpgView @JvmOverloads constructor(ctx: Context, attrs: AttributeSet? = nul
             stroke.color = if (isF) cOnAccent else cStarOff
             c.drawPath(starPath, stroke)
         }
-        val avail = sx - starR - 10 * dp - x
+        val avail = sx - starR - 6 * dp - x
         title.color = if (isF) cOnAccent else cText
         val txt = TextUtils.ellipsize(ch.name, title, avail, TextUtils.TruncateAt.END)
         c.drawText(txt, 0, txt.length, x, base, title)
