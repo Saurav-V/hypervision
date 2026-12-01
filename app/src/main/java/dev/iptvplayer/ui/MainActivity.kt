@@ -212,7 +212,7 @@ class MainActivity : ComponentActivity(), EpgView.Listener {
         items += GroupItem(SETTINGS, "Settings", action = true, icon = R.drawable.ic_settings)
         val favs = all.count { it.favorite }
         if (favs > 0) items += GroupItem(FAVORITES, "Favourites  ·  $favs")
-        items += GroupItem(ALL, "All channels  ·  ${all.size}")
+        items += GroupItem(ALL, "All  ·  ${all.size}")
         val counts = LinkedHashMap<String, Int>()
         for (c in all) counts[c.group] = (counts[c.group] ?: 0) + 1
         for ((g, n) in counts) items += GroupItem(GROUP + g, "$g  ·  $n")
