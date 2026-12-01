@@ -40,6 +40,7 @@ OUTLINE = "#0A0E1A"
 TURQUOISE = "#2FC4D0"
 RAYS = "#16203C"          # sunburst, just lighter than the navy
 DOTS = "#22305A"          # halftone dots
+SHADOW_WEIGHT = 0.5       # how much the lettering's drop shadow counts when placing it
 
 # The logo's drawing is centred on (250, 250) of its 500 x 500 frame; the tip of the
 # satellite's trail is the farthest point, 220 units out.
@@ -166,25 +167,30 @@ def banner_svg(w=1280, h=720, font: Path | None = None) -> str:
     y2 = y1 + lead
     tilt = -5                                       # rising slightly, like a sign
 
-    def sign(d, x, y):
+    def sign(d, x, y, shadow=True):
         # Cream letters on a stepped two-colour shadow: amber just behind, coral behind that.
         step = lambda i: f"{9 * i * s / k:.2f} {10.5 * i * s / k:.2f}"
         return (f'<g transform="translate({x:.2f} {y:.2f}) scale({k:.4f})">'
-                f'<path d="{d}" fill="{CORAL}" transform="translate({step(2)})"/>'
-                f'<path d="{d}" fill="{AMBER}" transform="translate({step(1)})"/>'
-                f'<path d="{d}" fill="{CREAM}"/></g>')
+                + (f'<path d="{d}" fill="{CORAL}" transform="translate({step(2)})"/>'
+                   f'<path d="{d}" fill="{AMBER}" transform="translate({step(1)})"/>' if shadow else "")
+                + f'<path d="{d}" fill="{CREAM}"/></g>')
 
     cx, cy = (left + right) / 2, (y1 + y2) / 2
-    word = (f'<g transform="rotate({tilt} {cx:.2f} {cy:.2f})">'
-            + sign(d1, left, y1)
-            + sign(d2, right - w2 * k, y2)
-            + '</g>')
+    def lettering(shadow=True):
+        return (f'<g transform="rotate({tilt} {cx:.2f} {cy:.2f})">'
+                + sign(d1, left, y1, shadow)
+                + sign(d2, right - w2 * k, y2, shadow)
+                + '</g>')
+    word = lettering()
     logo = logo_at(*logo_c, logo_scale)
-    # Place the lettering by what it actually draws (shadow and tilt included): its right
-    # edge as far from the right side as the logo is from the left, and its middle level
-    # with the logo's middle.
+    # Place the lettering by what it actually draws (tilt included): its right edge as far
+    # from the right side as the logo is from the left, and its middle level with the
+    # logo's middle. The shadow reads lighter than the cream letters, so it only counts
+    # for SHADOW_WEIGHT of its extent (0 = cream letters only, 1 = shadow in full).
     lx0, ly0, _, ly1 = ink_box(w, h, logo)
-    wx0, wy0, wx1, wy1 = ink_box(w, h, word)
+    full = ink_box(w, h, word)
+    face = ink_box(w, h, lettering(shadow=False))
+    wx0, wy0, wx1, wy1 = (f + SHADOW_WEIGHT * (g - f) for f, g in zip(face, full))
     dx = (w - lx0) - wx1
     dy = (ly0 + ly1) / 2 - (wy0 + wy1) / 2
     word = f'<g transform="translate({dx:.2f} {dy:.2f})">{word}</g>'
