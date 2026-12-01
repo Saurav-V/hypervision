@@ -3,9 +3,8 @@
 Builds HyperVision's app artwork from hypervision-logo.svg:
 
   * the Android TV banner (logo + HYPER / VISION in Righteous, cream with an amber-then-coral
-    drop shadow, on a retro
-    poster background) at 640x360 and 960x540 (2x, for sharpness)
-  * the adaptive launcher icon: foreground (logo) and background (navy + stars), all densities
+    drop shadow, on a retro poster background) at 640x360 and 960x540 (2x, for sharpness)
+  * the adaptive launcher icon: foreground (logo) and background (navy + stars), at 2x for TVs
   * Google Play extras: 512x512 icon and 1280x720 TV banner
 
 Amber sparkles are scattered at random (fixed seed, so reruns match) wherever the logo and
@@ -169,7 +168,7 @@ def banner_svg(w=1280, h=720, font: Path | None = None) -> str:
 
     def sign(d, x, y):
         # Cream letters on a stepped two-colour shadow: amber just behind, coral behind that.
-        step = lambda i: f"{6 * i * s / k:.2f} {7 * i * s / k:.2f}"
+        step = lambda i: f"{9 * i * s / k:.2f} {10.5 * i * s / k:.2f}"
         return (f'<g transform="translate({x:.2f} {y:.2f}) scale({k:.4f})">'
                 f'<path d="{d}" fill="{CORAL}" transform="translate({step(2)})"/>'
                 f'<path d="{d}" fill="{AMBER}" transform="translate({step(1)})"/>'
@@ -193,7 +192,8 @@ def banner_svg(w=1280, h=720, font: Path | None = None) -> str:
                 count=34, r_range=(4 * s, 15 * s), seed=1958, clearance=10 * s)
 
     # Poster treatment: sunburst rays from behind the globe, a corner of halftone dots,
-    # glows behind the globe and stars, a vignette, and light print grain.
+    # glows behind the globe and stars, and a vignette. (No print grain: it barely shows at
+    # TV size, lightens the navy, and nearly doubles the PNGs' size.)
     gx, gy = logo_c
     rays = ""
     for i in range(18):
@@ -205,8 +205,6 @@ def banner_svg(w=1280, h=720, font: Path | None = None) -> str:
     defs = f"""<defs>
 <filter id="starGlow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="{4 * s:.2f}"/></filter>
 <filter id="globeGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="{22 * s:.2f}"/></filter>
-<filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="{0.9 / s:.3f}" numOctaves="2" seed="7"/>
-  <feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="table" tableValues="0 0.10"/></feComponentTransfer></filter>
 <radialGradient id="raysFade" cx="{gx:.1f}" cy="{gy:.1f}" r="{760 * s:.1f}" gradientUnits="userSpaceOnUse">
   <stop offset="0" stop-color="#fff" stop-opacity="0.9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <mask id="raysMask"><rect width="{w}" height="{h}" fill="url(#raysFade)"/></mask>
@@ -226,7 +224,6 @@ def banner_svg(w=1280, h=720, font: Path | None = None) -> str:
             + f'<circle cx="{gx:.1f}" cy="{gy:.1f}" r="{205 * s:.1f}" fill="{TURQUOISE}" opacity="0.35" filter="url(#globeGlow)"/>'
             + logo + word
             + f'<rect width="{w}" height="{h}" fill="url(#vignette)"/>'
-            + f'<rect width="{w}" height="{h}" filter="url(#grain)"/>'
             + "</svg>")
 
 
@@ -272,7 +269,7 @@ def main():
     # 1080p-UI device (the Streamer included), then enlarges the card when it's focused and
     # again when the TV upscales to 4K. A 320x180 banner turns soft; the extra pixels keep
     # it sharp, and the launcher scales it to the card either way. No xxxhdpi copy: the
-    # 960x540 one already covers 4K-UI TVs, and the grain makes big PNGs heavy.
+    # 960x540 one already covers 4K-UI TVs, and big PNGs add weight.
     for folder, (bw, bh) in {"drawable-xhdpi": (640, 360), "drawable-xxhdpi": (960, 540)}.items():
         (RES / folder).mkdir(exist_ok=True)
         render(banner, RES / folder / "banner.png", bw, bh)
