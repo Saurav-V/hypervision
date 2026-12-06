@@ -1,6 +1,6 @@
 # HyperVision — an IPTV player for Google TV
 
-A light, fast live-TV player for the Google TV Streamer and other Android TV devices. It plays your own `.m3u` playlist, shows a programme guide, and keeps the guide up to date on its own. It plays HLS, DASH and MPEG-TS streams, up to 4K/HDR.
+A light, fast live-TV player for the Google TV Streamer and other Android TV devices. It plays your own `.m3u` playlist, shows a program guide, and keeps the guide up to date on its own. It plays HLS, DASH and MPEG-TS streams, up to 4K/HDR.
 
 ## Install
 
@@ -53,7 +53,7 @@ You can also load a playlist file stored on the TV with **Open local file…**, 
 ## Tips
 
 - **Favourites:** move left onto a channel's name and hold OK. The star fills in, and the channel appears in the **Favourites** group.
-- **Programme details:** hold OK on any programme in the guide.
+- **program details:** hold OK on any program in the guide.
 - **Jump to a channel:** type its number on the remote.
 - The group list also has **Search** and every group from your playlist.
 
