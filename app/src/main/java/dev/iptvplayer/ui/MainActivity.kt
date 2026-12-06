@@ -82,6 +82,8 @@ class MainActivity : ComponentActivity(), EpgView.Listener {
     private var previousChannel: Channel? = null
     private var restored = false
     private var descJob: Job? = null
+    /** EPG version the guide cache was last built from (-1 = nothing cached yet). */
+    private var cacheEpgVersion = -1
     private val digits = StringBuilder()
     private var swallowUp = -1
 
@@ -169,10 +171,15 @@ class MainActivity : ComponentActivity(), EpgView.Listener {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { Repo.channelsVersion.collect { reloadChannels() } }
                 launch {
-                    var first = true
-                    Repo.epgVersion.collect {
-                        if (!first) { cache.clear(); epg.refresh() }
-                        first = false
+                    // Compare against the version the cache was built from. The collector restarts
+                    // every time the activity is started, so a guide refresh that happened while
+                    // we were stopped (Settings, background worker) must still clear the cache.
+                    Repo.epgVersion.collect { v ->
+                        if (v != cacheEpgVersion) {
+                            val stale = cacheEpgVersion != -1
+                            cacheEpgVersion = v
+                            if (stale) { cache.clear(); epg.refresh() }
+                        }
                     }
                 }
                 launch { Repo.busy.collect { busy.text = it ?: "" } }
@@ -339,7 +346,7 @@ class MainActivity : ComponentActivity(), EpgView.Listener {
         } else infoProgress.visibility = View.INVISIBLE
         infoDesc.text = ""
         descJob = lifecycleScope.launch {
-            val d = withContext(Dispatchers.IO) { Repo.description(programme.rowId) }
+            val d = withContext(Dispatchers.IO) { Repo.description(programme) }
             infoDesc.text = d ?: ""
         }
     }
@@ -369,7 +376,7 @@ class MainActivity : ComponentActivity(), EpgView.Listener {
         val desc = d.findViewById<TextView>(R.id.dDesc)
         desc.text = ""
         lifecycleScope.launch {
-            val text = withContext(Dispatchers.IO) { Repo.description(programme.rowId) }
+            val text = withContext(Dispatchers.IO) { Repo.description(programme) }
             desc.text = text ?: "No description available."
         }
         val watch = d.findViewById<android.widget.Button>(R.id.dWatch)

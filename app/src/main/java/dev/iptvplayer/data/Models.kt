@@ -17,7 +17,7 @@ data class Channel(
 )
 
 /** Lightweight programme record; descriptions are loaded on demand. */
-class Programme(val rowId: Long, val start: Long, val stop: Long, val title: String) {
+class Programme(val rowId: Long, val ch: String, val start: Long, val stop: Long, val title: String) {
     fun isLive(now: Long) = now >= start && now < stop
 }
 

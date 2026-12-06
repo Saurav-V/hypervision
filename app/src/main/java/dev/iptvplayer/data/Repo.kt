@@ -139,7 +139,7 @@ object Repo {
     }
 
     fun programmes(epgId: String, from: Long, to: Long) = db.programmes(epgId, from, to)
-    fun description(rowId: Long) = db.description(rowId)
+    fun description(p: Programme) = db.description(p.ch, p.start)
     fun programmeCount() = db.programmeCount()
 
     fun toggleFavorite(ch: Channel): Boolean {
