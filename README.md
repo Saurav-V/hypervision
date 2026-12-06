@@ -53,7 +53,7 @@ You can also load a playlist file stored on the TV with **Open local file…**, 
 ## Tips
 
 - **Favourites:** move left onto a channel's name and hold OK. The star fills in, and the channel appears in the **Favourites** group.
-- **program details:** hold OK on any program in the guide.
+- **Program details:** hold OK on any program in the guide.
 - **Jump to a channel:** type its number on the remote.
 - The group list also has **Search** and every group from your playlist.
 
