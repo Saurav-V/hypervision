@@ -1,0 +1,108 @@
+diff --git a/app/src/main/java/dev/iptvplayer/data/Db.kt b/app/src/main/java/dev/iptvplayer/data/Db.kt
+index 88fd469..e36910b 100644
+--- a/app/src/main/java/dev/iptvplayer/data/Db.kt
++++ b/app/src/main/java/dev/iptvplayer/data/Db.kt
+@@ -91,15 +91,21 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "iptv.db", null, 1) {
+             "SELECT id,start,stop,title FROM programmes WHERE ch=? AND start<? AND stop>? ORDER BY start",
+             arrayOf(epgId, to.toString(), from.toString())
+         ).use { c ->
+-            while (c.moveToNext()) out += Programme(c.getLong(0), c.getLong(1), c.getLong(2), c.getString(3))
++            while (c.moveToNext()) out += Programme(c.getLong(0), epgId, c.getLong(1), c.getLong(2), c.getString(3))
+         }
+         return out
+     }
+ 
+-    fun description(rowId: Long): String? =
+-        readableDatabase.rawQuery("SELECT descr FROM programmes WHERE id=?", arrayOf(rowId.toString())).use { c ->
+-            if (c.moveToFirst()) c.getString(0) else null
+-        }
++    /**
++     * Looked up by (channel, start) rather than row id: the programmes table is rebuilt on every
++     * EPG refresh, so row ids are renumbered and a cached Programme could otherwise pick up
++     * another programme's description. Uses the prog_ch_start index.
++     */
++    fun description(ch: String, start: Long): String? =
++        readableDatabase.rawQuery(
++            "SELECT descr FROM programmes WHERE ch=? AND start=? AND descr IS NOT NULL LIMIT 1",
++            arrayOf(ch, start.toString())
++        ).use { c -> if (c.moveToFirst()) c.getString(0) else null }
+ 
+     fun programmeCount(): Long =
+         readableDatabase.rawQuery("SELECT COUNT(*) FROM programmes", null).use { c -> if (c.moveToFirst()) c.getLong(0) else 0 }
+diff --git a/app/src/main/java/dev/iptvplayer/data/Models.kt b/app/src/main/java/dev/iptvplayer/data/Models.kt
+index 0ffa6c1..68d4495 100644
+--- a/app/src/main/java/dev/iptvplayer/data/Models.kt
++++ b/app/src/main/java/dev/iptvplayer/data/Models.kt
+@@ -17,7 +17,7 @@ data class Channel(
+ )
+ 
+ /** Lightweight programme record; descriptions are loaded on demand. */
+-class Programme(val rowId: Long, val start: Long, val stop: Long, val title: String) {
++class Programme(val rowId: Long, val ch: String, val start: Long, val stop: Long, val title: String) {
+     fun isLive(now: Long) = now >= start && now < stop
+ }
+ 
+diff --git a/app/src/main/java/dev/iptvplayer/data/Repo.kt b/app/src/main/java/dev/iptvplayer/data/Repo.kt
+index 5105069..3e30eb8 100644
+--- a/app/src/main/java/dev/iptvplayer/data/Repo.kt
++++ b/app/src/main/java/dev/iptvplayer/data/Repo.kt
+@@ -139,7 +139,7 @@ object Repo {
+     }
+ 
+     fun programmes(epgId: String, from: Long, to: Long) = db.programmes(epgId, from, to)
+-    fun description(rowId: Long) = db.description(rowId)
++    fun description(p: Programme) = db.description(p.ch, p.start)
+     fun programmeCount() = db.programmeCount()
+ 
+     fun toggleFavorite(ch: Channel): Boolean {
+diff --git a/app/src/main/java/dev/iptvplayer/ui/MainActivity.kt b/app/src/main/java/dev/iptvplayer/ui/MainActivity.kt
+index f8596bc..260736c 100644
+--- a/app/src/main/java/dev/iptvplayer/ui/MainActivity.kt
++++ b/app/src/main/java/dev/iptvplayer/ui/MainActivity.kt
+@@ -82,6 +82,8 @@ class MainActivity : ComponentActivity(), EpgView.Listener {
+     private var previousChannel: Channel? = null
+     private var restored = false
+     private var descJob: Job? = null
++    /** EPG version the guide cache was last built from (-1 = nothing cached yet). */
++    private var cacheEpgVersion = -1
+     private val digits = StringBuilder()
+     private var swallowUp = -1
+ 
+@@ -169,10 +171,15 @@ class MainActivity : ComponentActivity(), EpgView.Listener {
+             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                 launch { Repo.channelsVersion.collect { reloadChannels() } }
+                 launch {
+-                    var first = true
+-                    Repo.epgVersion.collect {
+-                        if (!first) { cache.clear(); epg.refresh() }
+-                        first = false
++                    // Compare against the version the cache was built from. The collector restarts
++                    // every time the activity is started, so a guide refresh that happened while
++                    // we were stopped (Settings, background worker) must still clear the cache.
++                    Repo.epgVersion.collect { v ->
++                        if (v != cacheEpgVersion) {
++                            val stale = cacheEpgVersion != -1
++                            cacheEpgVersion = v
++                            if (stale) { cache.clear(); epg.refresh() }
++                        }
+                     }
+                 }
+                 launch { Repo.busy.collect { busy.text = it ?: "" } }
+@@ -339,7 +346,7 @@ class MainActivity : ComponentActivity(), EpgView.Listener {
+         } else infoProgress.visibility = View.INVISIBLE
+         infoDesc.text = ""
+         descJob = lifecycleScope.launch {
+-            val d = withContext(Dispatchers.IO) { Repo.description(programme.rowId) }
++            val d = withContext(Dispatchers.IO) { Repo.description(programme) }
+             infoDesc.text = d ?: ""
+         }
+     }
+@@ -369,7 +376,7 @@ class MainActivity : ComponentActivity(), EpgView.Listener {
+         val desc = d.findViewById<TextView>(R.id.dDesc)
+         desc.text = ""
+         lifecycleScope.launch {
+-            val text = withContext(Dispatchers.IO) { Repo.description(programme.rowId) }
++            val text = withContext(Dispatchers.IO) { Repo.description(programme) }
+             desc.text = text ?: "No description available."
+         }
+         val watch = d.findViewById<android.widget.Button>(R.id.dWatch)

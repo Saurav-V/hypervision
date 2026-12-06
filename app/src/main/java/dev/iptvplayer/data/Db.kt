@@ -91,15 +91,21 @@ class Db(ctx: Context) : SQLiteOpenHelper(ctx, "iptv.db", null, 1) {
             "SELECT id,start,stop,title FROM programmes WHERE ch=? AND start<? AND stop>? ORDER BY start",
             arrayOf(epgId, to.toString(), from.toString())
         ).use { c ->
-            while (c.moveToNext()) out += Programme(c.getLong(0), c.getLong(1), c.getLong(2), c.getString(3))
+            while (c.moveToNext()) out += Programme(c.getLong(0), epgId, c.getLong(1), c.getLong(2), c.getString(3))
         }
         return out
     }
 
-    fun description(rowId: Long): String? =
-        readableDatabase.rawQuery("SELECT descr FROM programmes WHERE id=?", arrayOf(rowId.toString())).use { c ->
-            if (c.moveToFirst()) c.getString(0) else null
-        }
+    /**
+     * Looked up by (channel, start) rather than row id: the programmes table is rebuilt on every
+     * EPG refresh, so row ids are renumbered and a cached Programme could otherwise pick up
+     * another programme's description. Uses the prog_ch_start index.
+     */
+    fun description(ch: String, start: Long): String? =
+        readableDatabase.rawQuery(
+            "SELECT descr FROM programmes WHERE ch=? AND start=? AND descr IS NOT NULL LIMIT 1",
+            arrayOf(ch, start.toString())
+        ).use { c -> if (c.moveToFirst()) c.getString(0) else null }
 
     fun programmeCount(): Long =
         readableDatabase.rawQuery("SELECT COUNT(*) FROM programmes", null).use { c -> if (c.moveToFirst()) c.getLong(0) else 0 }
